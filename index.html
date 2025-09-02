@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeria Neon</title>
+  <style>
+    :root {
+      --color-background-dark: #1E1E2F;   
+      --color-background-gradient-start: #8A2BE2; 
+      --color-background-gradient-middle: #C8A2C8; 
+      --color-background-gradient-end: #FF69B4;   
+      --color-symbol-main: #00FFFF;   
+      --color-symbol-accent: #FF69B4; 
+      --color-symbol-secondary: #8A2BE2; 
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: linear-gradient(
+        135deg,
+        var(--color-background-gradient-start),
+        var(--color-background-gradient-middle),
+        var(--color-background-gradient-end)
+      );
+      overflow-x: hidden;
+      padding-bottom: 40px;
+    }
+
+    h1 {
+      width: 100%;
+      text-align: center;
+      color: var(--color-symbol-main);
+      text-shadow: 0 0 10px var(--color-symbol-accent), 0 0 20px var(--color-symbol-secondary);
+      margin: 20px 0 40px 0;
+      font-size: 2.5rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      padding: 0 20px;
+      width: 100%;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 0 15px var(--color-symbol-main);
+      transition: transform 0.3s, box-shadow 0.3s, border 0.3s;
+      cursor: pointer;
+      border: 2px solid var(--color-symbol-secondary);
+    }
+
+    .gallery img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px var(--color-symbol-accent);
+      border-color: var(--color-symbol-accent);
+    }
+
+    /* Modal Fullscreen */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(30, 30, 47, 0.95);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 12px;
+      box-shadow: 0 0 40px var(--color-symbol-accent);
+      animation: fadeIn 0.3s;
+    }
+
+    .close-btn, .nav-btn {
+      position: absolute;
+      font-size: 2rem;
+      color: var(--color-symbol-accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 1010;
+      transition: transform 0.2s;
+    }
+
+    .close-btn:hover, .nav-btn:hover {
+      transform: scale(1.2);
+      color: var(--color-symbol-main);
+    }
+
+    .close-btn { top: 20px; right: 30px; }
+    .nav-btn.left { top: 50%; left: 20px; transform: translateY(-50%); }
+    .nav-btn.right { top: 50%; right: 20px; transform: translateY(-50%); }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      h1 { font-size: 2rem; }
+      .gallery { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.6rem; margin-bottom: 20px; }
+      .gallery { grid-template-columns: 1fr; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>/>_</h1>
+    <div class="gallery">
+      <img src="img/img(1).jpg" alt="Imagem 1">
+      <img src="img/img(2).jpg" alt="Imagem 2">
+      <img src="img/img(3).jpg" alt="Imagem 3">
+      <img src="img/img(4).jpg" alt="Imagem 4">
+      <img src="img/img(5).jpg" alt="Imagem 5">
+      <img src="img/img(6).jpg" alt="Imagem 6">
+      <img src="img/img(7).jpg" alt="Imagem 7">
+      <img src="img/img(8).jpg" alt="Imagem 8">
+    </div>
+  </div>
+
+  <!-- Modal Fullscreen -->
+  <div class="modal" id="modal">
+    <button class="close-btn" id="closeBtn">&times;</button>
+    <button class="nav-btn left" id="prevBtn">&#10094;</button>
+    <button class="nav-btn right" id="nextBtn">&#10095;</button>
+    <img id="modal-img" src="" alt="Imagem Fullscreen">
+  </div>
+
+  <script>
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modal-img");
+    const closeBtn = document.getElementById("closeBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const galleryImgs = document.querySelectorAll(".gallery img");
+
+    let currentIndex = 0;
+
+    // Abrir modal
+    galleryImgs.forEach((img, index) => {
+      img.addEventListener("click", () => {
+        modal.style.display = "flex";
+        modalImg.src = img.src;
+        currentIndex = index;
+      });
+    });
+
+    // Fechar modal
+    function closeModal() {
+      modal.style.display = "none";
+      modalImg.src = "";
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if(e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape") closeModal();
+      if(e.key === "ArrowLeft") showPrev();
+      if(e.key === "ArrowRight") showNext();
+    });
+
+    // Navegação
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + galleryImgs.length) % galleryImgs.length;
+      modalImg.src = galleryImgs[currentIndex].src;
+    }
+
+    function showNext() {
+      currentIndex = (currentIndex + 1) % galleryImgs.length;
+      modalImg.src = galleryImgs[currentIndex].src;
+    }
+
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showPrev();
+    });
+
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showNext();
+    });
+  </script>
+</body>
+</html>
